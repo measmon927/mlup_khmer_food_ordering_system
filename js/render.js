@@ -374,7 +374,7 @@ function renderCheckout() {
 
   const preprepGroup = document.getElementById("prepare-early-group");
   if (preprepGroup) {
-    const showPreprep = state.fulfillment !== "Delivery";
+    const showPreprep = state.fulfillment !== "Delivery" && state.fulfillment !== "Take away";
     const isPaidFirst = state.paymentMethod === "ABA Pay / KHQR";
     if (!showPreprep || !isPaidFirst) {
       state.prepareEarly = false;

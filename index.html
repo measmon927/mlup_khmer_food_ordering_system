@@ -304,6 +304,15 @@
 
     <!-- CheckOutPage -->
     <section id="view-checkout" class="view is-hidden" aria-label="Checkout">
+      <!-- Alert Message -->
+      <div class="form-error is-hidden" id="checkout-error" role="alert" aria-live="assertive">
+        <i class="fa-solid fa-circle-exclamation form-error-icon" aria-hidden="true"></i>
+        <span class="form-error-text" id="checkout-error-text"></span>
+        <button type="button" class="form-error-close" id="checkout-error-close" aria-label="Close alert">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+
       <div class="container page-body">
         <!-- Back Arrow -->
         <div class="back-arrow">
@@ -494,9 +503,6 @@
                 </button>
               </div>
             </div>
-
-            <!-- Alert Message -->
-            <p class="form-error is-hidden" id="checkout-error" role="alert"></p>
           </form>
 
           <!-- Order Summary -->

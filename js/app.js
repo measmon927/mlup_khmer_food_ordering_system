@@ -187,13 +187,71 @@ function flashAddButton(btn) {
   }, 700);
 }
 
+/** Displays a floating checkout error banner and scrolls the relevant target into view. */
+let checkoutErrorTimer = null;
+
+/** Displays a floating checkout error banner and auto-hides it after duration ms. */
+function showCheckoutError(
+  message,
+  targetEl = null,
+  shouldFocus = false,
+  duration = 4000, // 4000 ms = 4 seconds
+) {
+  const errorBox = document.getElementById("checkout-error");
+  if (!errorBox) return;
+
+  const textEl = document.getElementById("checkout-error-text");
+  if (textEl) {
+    textEl.textContent = message;
+  } else {
+    errorBox.textContent = message;
+  }
+
+  errorBox.classList.remove("is-hidden");
+
+  // Reset any previous timer so rapid clicks start a fresh countdown.
+  clearTimeout(checkoutErrorTimer);
+  if (duration > 0) {
+    checkoutErrorTimer = setTimeout(hideCheckoutError, duration);
+  }
+
+  if (targetEl) {
+    targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (shouldFocus && typeof targetEl.focus === "function") {
+      try {
+        targetEl.focus({ preventScroll: true });
+      } catch {
+        targetEl.focus();
+      }
+    }
+  }
+}
+
+/** Hides the checkout error banner and clears any pending auto-hide timer. */
+function hideCheckoutError() {
+  clearTimeout(checkoutErrorTimer);
+  checkoutErrorTimer = null;
+
+  const errorBox = document.getElementById("checkout-error");
+  if (errorBox) {
+    errorBox.classList.add("is-hidden");
+  }
+}
+
+/** Hides the checkout error banner. */
+function hideCheckoutError() {
+  const errorBox = document.getElementById("checkout-error");
+  if (errorBox) {
+    errorBox.classList.add("is-hidden");
+  }
+}
+
 /** Toggles selection for an available dining table and clears table errors. */
 function selectTable(tableId) {
   if (state.occupiedTables.includes(tableId)) return;
   state.selectedTable = state.selectedTable === tableId ? "" : tableId;
-  const errorBox = document.getElementById("checkout-error");
-  if (errorBox && state.selectedTable) {
-    errorBox.classList.add("is-hidden");
+  if (state.selectedTable) {
+    hideCheckoutError();
   }
   renderTables();
 }
@@ -373,74 +431,42 @@ document
 // Validate checkout inputs, persist order, and redirect to order history.
 document.getElementById("checkout-form").addEventListener("submit", (e) => {
   e.preventDefault();
-  const errorBox = document.getElementById("checkout-error");
-  errorBox.classList.add("is-hidden");
+  hideCheckoutError();
 
-  if (state.cart.length === 0) {
-    errorBox.textContent =
-      "Please add at least one item before placing an order.";
-    errorBox.classList.remove("is-hidden");
-    return;
-  }
 
-  const name = document.getElementById("customer-name").value.trim();
-  const phone = document.getElementById("customer-phone").value.trim();
+  const nameInput = document.getElementById("customer-name");
+  const phoneInput = document.getElementById("customer-phone");
+  const addressInput = document.getElementById("delivery-address");
+  const tableInput = document.getElementById("dinein-table-group");
+  const name = nameInput.value.trim();
+  const phone = phoneInput.value.trim();
   const notes = document.getElementById("order-notes").value.trim();
   const table = document.getElementById("table-number").value.trim();
-  const address = document.getElementById("delivery-address").value.trim();
+  const address = addressInput.value.trim();
 
   if (!name) {
-    errorBox.textContent = "Please enter your full name.";
-    errorBox.classList.remove("is-hidden");
-    document.getElementById("customer-name").focus();
+    showCheckoutError("សូមបំពេញឈ្មោះរបស់លោកអ្នក។ · Please enter your name.", nameInput, true);
     return;
   }
 
   if (!phone) {
-    errorBox.textContent = "Please enter your phone number.";
-    errorBox.classList.remove("is-hidden");
-    document.getElementById("customer-phone").focus();
+    showCheckoutError("សូមបំពេញលេខទូរសព្ទរបស់លោកអ្នក។ · Please enter your phone number.", phoneInput, true);
     return;
   }
 
   if (state.fulfillment === "Dine-in" && !table) {
-    const hasAvailableTable = DINING_TABLES.some(
-      (t) => !state.occupiedTables.includes(t.id),
+    showCheckoutError("សូមជ្រើសរើសតុសម្រាប់ញ៉ាំនៅហាង។ · Please select a table for Dine-in orders."
+     , tableInput, true
     );
-    errorBox.textContent = hasAvailableTable
-      ? "សូមជ្រើសរើសតុសម្រាប់ការបញ្ជាទិញញ៉ាំនៅហាង។ · Please select a table for Dine-in orders."
-      : "តុទាំងអស់មានភ្ញៀវហើយ។ សូមជ្រើសរើស Take away ឬ Delivery។ · All tables are currently occupied. Please choose Take away or Delivery.";
-    errorBox.classList.remove("is-hidden");
-    const tableGroup = document.getElementById("dinein-table-group");
-    if (tableGroup) {
-      tableGroup.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-    return;
-  }
-
-  if (
-    state.fulfillment === "Dine-in" &&
-    state.occupiedTables.includes(table)
-  ) {
-    errorBox.textContent =
-      "តុនេះមានភ្ញៀវហើយ។ សូមជ្រើសរើសតុផ្សេងទៀត។ · This table is already occupied. Please select another table.";
-    errorBox.classList.remove("is-hidden");
-    renderTables();
     return;
   }
 
   if (state.fulfillment === "Delivery" && !address) {
-    errorBox.textContent =
-      "Please enter a delivery address for delivery orders.";
-    errorBox.classList.remove("is-hidden");
-    document.getElementById("delivery-address").focus();
-    return;
-  }
-
-  if (state.fulfillment === "Delivery" && state.paymentMethod === "Card") {
-    errorBox.textContent =
-      "Card payment is not available for delivery orders. Please choose Cash or ABA Pay / KHQR.";
-    errorBox.classList.remove("is-hidden");
+    showCheckoutError(
+      "សូមបំពេញអាសយដ្ឋានរបស់លោកអ្នក។ · Please enter a delivery address for delivery orders.",
+      addressInput,
+      true,
+    );
     return;
   }
 
@@ -449,9 +475,9 @@ document.getElementById("checkout-form").addEventListener("submit", (e) => {
   for (const entry of state.cart) {
     const item = getMenuItem(entry.id);
     if (!item || !Number.isInteger(entry.qty) || entry.qty <= 0) {
-      errorBox.textContent =
-        "Your cart contains an invalid item. Please rebuild your order.";
-      errorBox.classList.remove("is-hidden");
+      showCheckoutError(
+        "Your cart contains an invalid item. Please rebuild your order.",
+      );
       return;
     }
     orderItems.push({ name: item.name, qty: entry.qty, price: item.price });
@@ -479,8 +505,7 @@ document.getElementById("checkout-form").addEventListener("submit", (e) => {
   const nextOrders = [newOrder, ...state.orders];
 
   if (!saveOrders(nextOrders)) {
-    errorBox.textContent = "Could not save this order. Please try again.";
-    errorBox.classList.remove("is-hidden");
+    showCheckoutError("Could not save this order. Please try again.");
     return;
   }
 
@@ -503,6 +528,19 @@ document.getElementById("checkout-form").addEventListener("submit", (e) => {
   renderCart();
   switchView("history");
 });
+
+// Allow users to dismiss the checkout error alert and clear it on input.
+const checkoutErrorCloseBtn = document.getElementById("checkout-error-close");
+if (checkoutErrorCloseBtn) {
+  checkoutErrorCloseBtn.addEventListener("click", hideCheckoutError);
+}
+
+for (const fieldId of ["customer-name", "customer-phone", "delivery-address"]) {
+  const field = document.getElementById(fieldId);
+  if (field) {
+    field.addEventListener("input", hideCheckoutError);
+  }
+}
 
 // Guarded handler for optional table reset control.
 const resetTablesBtn = document.getElementById("reset-tables-btn");
