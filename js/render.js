@@ -454,10 +454,11 @@ function renderHistory() {
   layout.classList.remove("is-hidden");
 
   const selectedOrder =
-    state.orders.find((o) => o.id === state.selectedOrderId) || state.orders[0];
+    state.orders.find((order) => order.id === state.selectedOrderId) || state.orders[0];
   state.selectedOrderId = selectedOrder.id;
-
   const latestOrder = state.orders[0];
+
+  // Congrate Alert
   if (state.showConfirmation && latestOrder) {
     const typeInfo =
       ORDER_TYPES[latestOrder.fulfillment] || ORDER_TYPES["Dine-in"];
@@ -473,6 +474,8 @@ function renderHistory() {
   document.getElementById("orders-count-pill").textContent =
     `${state.orders.length} ការបញ្ជាទិញ`;
 
+  
+  // Generate Row of history
   const rowsContainer = document.getElementById("orders-rows");
   rowsContainer.innerHTML = state.orders
     .map((order) => {
@@ -487,7 +490,7 @@ function renderHistory() {
           <span><span class="status-pill is-completed">រក្សាទុក</span></span>
           <span class="order-action-cell">
             <button type="button" class="btn-delete-order" data-delete-order-id="${escapeHtml(order.id)}" aria-label="Delete order ${escapeHtml(order.id)}" title="លុប · Delete">
-              <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+              <i class="fa-solid fa-trash-can"></i>
               <span>លុប</span>
             </button>
           </span>
@@ -496,6 +499,8 @@ function renderHistory() {
     })
     .join("");
 
+
+  // Reciept Design
   const orderNoEl = document.getElementById("receipt-order-no");
   if (orderNoEl) orderNoEl.textContent = selectedOrder.id;
 
@@ -526,6 +531,7 @@ function renderHistory() {
     }
   }
 
+  // User meta condition
   const metaLines = [
     ["Customer", selectedOrder.customer],
     ["Phone", selectedOrder.phone],
@@ -549,6 +555,7 @@ function renderHistory() {
   }
   metaLines.push(["Payment method", selectedOrder.payment]);
 
+  // Display user meta
   document.getElementById("receipt-meta").innerHTML = metaLines
     .filter(([, value]) => Boolean(value))
     .map(

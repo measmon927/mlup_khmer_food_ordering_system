@@ -1,5 +1,7 @@
 // Call From strange.js
 const savedOrders = loadOrders();
+
+// Initailize table
 const activeOrderTables = new Set(
   savedOrders
     .filter((order) => order.fulfillment === "Dine-in" && order.table)
@@ -238,14 +240,6 @@ function hideCheckoutError() {
   }
 }
 
-/** Hides the checkout error banner. */
-function hideCheckoutError() {
-  const errorBox = document.getElementById("checkout-error");
-  if (errorBox) {
-    errorBox.classList.add("is-hidden");
-  }
-}
-
 /** Toggles selection for an available dining table and clears table errors. */
 function selectTable(tableId) {
   if (state.occupiedTables.includes(tableId)) return;
@@ -304,23 +298,6 @@ document.getElementById("mobile-nav-toggle").addEventListener("click", () => {
   const isOpen = nav.classList.toggle("is-open");
   toggle.setAttribute("aria-expanded", String(isOpen));
 });
-
-// Fallback SVG if an image fails to load
-document.addEventListener(
-  "error",
-  (e) => {
-    const img = e.target;
-    if (
-      img.tagName === "IMG" &&
-      img.dataset.fallbackCat &&
-      !img.dataset.fallbackApplied
-    ) {
-      img.dataset.fallbackApplied = "true";
-      img.src = getFallbackImage(img.dataset.fallbackCat);
-    }
-  },
-  true,
-);
 
 // Delegate click events for dynamic UI controls.
 document.addEventListener("click", (e) => {
