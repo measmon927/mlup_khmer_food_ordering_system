@@ -158,7 +158,7 @@ function renderMenu() {
     .map(
       (item) => `
       <article class="dish-card" data-detail-id="${item.id}" tabindex="0" aria-label="${escapeHtml(item.name)} details">
-        <img class="dish-photo" src="${item.image}" alt="${escapeHtml(item.name)}" data-fallback-cat="${escapeHtml(item.category)}">
+        <img class="dish-photo" src="${item.image}" alt="${escapeHtml(item.name)}">
         <div class="dish-body">
           <p class="dish-category">${escapeHtml(item.khmerCategory)}</p>
           <h3 class="dish-title">${escapeHtml(item.name)}</h3>
@@ -211,7 +211,7 @@ function renderCart() {
         <div class="cart-item">
           ${idx > 0 ? '<div class="divider"></div>' : ""}
           <div class="cart-item-row">
-            <img class="cart-thumb" src="${item.image}" alt="${escapeHtml(item.name)}" data-fallback-cat="${escapeHtml(item.category)}">
+            <img class="cart-thumb" src="${item.image}" alt="${escapeHtml(item.name)}">
             <div class="cart-item-info">
               <p class="cart-item-name">${escapeHtml(item.name)}</p>
               <p class="cart-item-unit">${formatMoney(item.price)} each</p>
@@ -285,8 +285,6 @@ function renderFoodDetail() {
   const dishInfo =
     (typeof DISH_DETAILS !== "undefined" && DISH_DETAILS[item.id]) || {};
   const photo = document.getElementById("detail-photo");
-  photo.dataset.fallbackCat = item.category;
-  delete photo.dataset.fallbackApplied;
   photo.src = item.image;
   photo.alt = item.name;
 
@@ -346,10 +344,6 @@ function renderCheckout() {
 
   if (state.fulfillment === "Dine-in") {
     renderTables();
-  }
-
-  if (state.fulfillment === "Delivery" && state.paymentMethod === "Card") {
-    state.paymentMethod = "Cash";
   }
 
   document.querySelectorAll(".payment-option").forEach((option) => {
@@ -431,7 +425,7 @@ function renderCheckout() {
       if (!item) return "";
       return `
         <div class="checkout-item-row">
-          <img class="checkout-thumb" src="${item.image}" alt="${escapeHtml(item.name)}" data-fallback-cat="${escapeHtml(item.category)}">
+          <img class="checkout-thumb" src="${item.image}" alt="${escapeHtml(item.name)}">
           <div class="checkout-item-info">
             <strong>${escapeHtml(item.name)}</strong>
             <span>${entry.qty} × ${formatMoney(item.price)}</span>
